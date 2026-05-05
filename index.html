@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RIFA 083 - SORTEIO RESTRITO</title>
+    <style>
+        :root {
+            --primary: #fbff00;
+            --bg: #0a0a0a;
+            --card: #161616;
+            --text: #ffffff;
+            --panel-border: #333;
+            --accent: #00e5ff;
+            --success: #00ff66;
+            --danger: #ff3e3e;
+            --warning: #ff9900;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 140px; }
+
+        header { 
+            padding: 20px; text-align: center; background: #000; 
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .banner-regra {
+            background: var(--danger);
+            color: #fff;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-box {
+            display: inline-block; border: 2px solid var(--primary);
+            padding: 5px 15px; border-radius: 8px; transform: skewX(-10deg);
+        }
+
+        .logo-text {
+            font-size: 1.5rem; font-weight: 900; color: var(--primary);
+            text-transform: uppercase; font-style: italic;
+        }
+
+        .container { padding: 15px; max-width: 500px; margin: auto; }
+
+        .tabela-preco {
+            background: #111;
+            border: 1px solid var(--panel-border);
+            border-radius: 15px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .tabela-header {
+            background: var(--primary);
+            color: #000;
+            padding: 10px;
+            font-weight: 900;
+            text-align: center;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .rifa-item {
+            padding: 15px;
+            border-bottom: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .rifa-info h3 { font-size: 1rem; text-transform: uppercase; }
+        .rifa-info span { font-size: 0.7rem; color: #888; font-weight: bold; }
+
+        .badge-status { font-size: 0.55rem; padding: 4px 8px; border-radius: 5px; font-weight: bold; text-align: center; }
+        .status-ativo { background: var(--success); color: #000; }
+        .status-aguardando { background: var(--warning); color: #000; }
+        .status-fim { background: #444; color: #fff; }
+
+        /* Estilos Novos: Parcerias */
+        .secao-parcerias {
+            margin-top: 30px;
+            background: #111;
+            border: 1px solid var(--panel-border);
+            border-radius: 15px;
+            padding: 15px;
+        }
+        .parceria-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #222;
+        }
+        .parceria-nome { font-weight: bold; color: var(--accent); }
+        .btn-del-parceria { background: none; border: none; color: var(--danger); font-weight: bold; cursor: pointer; }
+
+        .painel-secao { background: #111; border: 1px solid var(--panel-border); border-radius: 20px; padding: 15px; margin-bottom: 25px; }
+        
+        .cronometro-box {
+            background: #000;
+            border: 2px solid var(--accent);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px var(--accent); }
+            50% { box-shadow: 0 0 20px var(--accent); }
+            100% { box-shadow: 0 0 5px var(--accent); }
+        }
+        .cronometro-tempo { font-size: 2.8rem; font-weight: 900; color: var(--accent); font-family: monospace; }
+        .cronometro-label { font-size: 0.8rem; color: #fff; text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px; }
+
+        .aviso-venda-total {
+            background: #1a1a1a;
+            border: 1px dashed var(--primary);
+            color: var(--primary);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .progress-container { background: #222; border-radius: 10px; height: 25px; width: 100%; margin: 15px 0; position: relative; overflow: hidden; border: 1px solid #333; }
+        .progress-bar { background: linear-gradient(90deg, #d4d700, var(--primary)); height: 100%; width: 0%; transition: width 0.5s; }
+        .progress-text { position: absolute; width: 100%; text-align: center; font-size: 0.75rem; font-weight: 900; color: #fff; text-shadow: 1px 1px 2px #000; line-height: 25px; }
+        
+        .grid-numeros { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+        .numero { 
+            background: #1a1a1a; aspect-ratio: 1; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; 
+            border: 1px solid #333; color: #555; font-size: 0.9rem; text-align: center; 
+            overflow: hidden; padding: 2px;
+        }
+        .numero.selecionado { background: var(--primary); color: #000; border-color: var(--primary); }
+        .numero.pago { background: #330000; color: var(--danger); border-color: #550000; }
+        
+        .nome-comprador {
+            font-size: 0.5rem; color: #fff; text-transform: uppercase; margin-top: 2px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%;
+        }
+
+        .btn-acao { width: 100%; padding: 18px; border-radius: 15px; font-size: 1.1rem; font-weight: 900; cursor: pointer; border: none; text-transform: uppercase; margin-top: 10px; }
+        .btn-principal { background: var(--primary); color: #000; }
+        input { width: 100%; padding: 15px; margin-bottom: 10px; background: #000; border: 1px solid #333; color: #fff; border-radius: 10px; }
+        
+        .footer-checkout { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.95); padding: 20px; border-top: 2px solid var(--primary); z-index: 1000; backdrop-filter: blur(10px); }
+        .btn-admin-toggle { position: absolute; right: 15px; top: 25px; background: #222; color: #fff; border: 1px solid #444; padding: 8px 12px; border-radius: 6px; font-size: 12px; }
+        
+        #telaRifa, #telaCriar { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="banner-regra">
+    ⚠️ O SORTEIO SÓ É REALIZADO COM 100% DAS COTAS VENDIDAS
+</div>
+
+<header>
+    <div class="logo-box"><div class="logo-text">Rifa 083</div></div>
+    <button class="btn-admin-toggle" id="btnAdmin">ADMIN</button>
+</header>
+
+<div class="container">
+    <div id="telaLista">
+        <div id="listaAgrupada">Carregando sorteios...</div>
+        
+        <!-- Nova Lista: Parcerias Oficiais -->
+        <div class="secao-parcerias">
+            <h3 style="color: var(--primary); text-align: center; margin-bottom: 10px; font-size: 0.9rem;">🤝 PARCERIAS OFICIAIS</h3>
+            <div id="listaParcerias"></div>
+            <div id="painelAdminParceria" style="display:none; margin-top: 15px;">
+                <input type="text" id="inputParceria" placeholder="Nome do Parceiro">
+                <button class="btn-acao btn-principal" style="padding: 10px; font-size: 0.8rem;" id="btnAddParceria">+ ADICIONAR PARCEIRO</button>
+            </div>
+        </div>
+
+        <div id="painelCriarBtn" style="display:none; margin-top: 20px;">
+            <button class="btn-acao btn-principal" id="btnIrCriar">+ NOVO SORTEIO</button>
+        </div>
+    </div>
+
+    <div id="telaCriar">
+        <div class="painel-secao">
+            <h3 style="margin-bottom:15px; color:var(--primary)">CRIAR SORTEIO</h3>
+            <input type="text" id="novoNome" placeholder="Nome do Prêmio">
+            <input type="number" id="novoPreco" placeholder="Valor da Cota (R$)">
+            <input type="number" id="novaQtd" placeholder="Qtd Números">
+            <button class="btn-acao btn-principal" id="btnSalvarRifa">PUBLICAR AGORA</button>
+            <button class="btn-acao" style="background:none; color:#666;" id="btnCancelarCriar">CANCELAR</button>
+        </div>
+    </div>
+
+    <div id="telaRifa">
+        <button id="btnVoltar" style="background:none; color:#888; border:none; margin-bottom:15px; cursor:pointer; font-weight:bold;">← VOLTAR AOS GRUPOS</button>
+        
+        <div class="aviso-venda-total" id="statusMensagem">
+            📢 ATENÇÃO: Sorteio automático após 100% das vendas.
+        </div>
+
+        <div class="painel-secao">
+            <div id="detalheRifa"></div>
+            <div id="cronometroPainel"></div>
+            <div class="progress-container">
+                <div class="progress-text" id="progressoTexto">0% VENDIDO</div>
+                <div class="progress-bar" id="barraProgresso"></div>
+            </div>
+        </div>
+
+        <div class="grid-numeros" id="gridNumeros"></div>
+
+        <div id="painelAdminInterno" style="display:none; margin-top:20px;">
+            <div class="painel-secao" style="border: 2px dashed var(--danger);">
+                <button class="btn-acao" style="background: var(--success); color:#000;" id="btnConfirmarPagamento">CONFIRMAR PAGO</button>
+                <button class="btn-acao" style="background: var(--accent); color:#000;" id="btnSorteioManual">ESCOLHER GANHADOR</button>
+                <button class="btn-acao" style="background: #222; color:var(--danger);" id="btnDeletarRifa">EXCLUIR SORTEIO</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="footer-checkout" id="checkout" style="display:none;">
+    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+        <span id="infoQtd" style="font-weight:900; color:var(--primary);">0 COTAS</span>
+        <span id="infoTotal" style="font-weight:900;">R$ 0,00</span>
+    </div>
+    <button class="btn-acao btn-principal" id="btnFinalizarPedido">RESERVAR NO WHATSAPP</button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, remove, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.12.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyAZlCcKlrQJn5fcPSQbFEb-ovpdod1ZMdI",
+        authDomain: "rifa-083.firebaseapp.com",
+        projectId: "rifa-083",
+        storageBucket: "rifa-083.firebasestorage.app",
+        messagingSenderId: "836452503189",
+        appId: "1:836452503189:web:08a0a131cffb9ecbb6d59c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let rifas = {};
+    let parcerias = {};
+    let rifaAtualId = null;
+    let modoAdmin = false;
+    let selecionados = [];
+    let intervalCronometro = null;
+    const whatsappDono = "5583981259319";
+    const senhaCorreta = "083.jJ";
+
+    // Listeners do Firebase
+    onValue(ref(db, 'rifas'), (snapshot) => {
+        rifas = snapshot.val() || {};
+        renderLista();
+        if (rifaAtualId) abrirRifa(rifaAtualId);
+    });
+
+    onValue(ref(db, 'parcerias'), (snapshot) => {
+        parcerias = snapshot.val() || {};
+        renderParcerias();
+    });
+
+    function renderLista() {
+        const container = document.getElementById('listaAgrupada');
+        container.innerHTML = '';
+        document.getElementById('telaLista').style.display = 'block';
+        document.getElementById('telaRifa').style.display = 'none';
+        document.getElementById('telaCriar').style.display = 'none';
+        document.getElementById('checkout').style.display = 'none';
+
+        const grupos = {};
+        Object.keys(rifas).forEach(id => {
+            const preco = parseFloat(rifas[id].preco).toFixed(2);
+            if (!grupos[preco]) grupos[preco] = [];
+            grupos[preco].push({ id, ...rifas[id] });
+        });
+
+        const precosOrdenados = Object.keys(grupos).sort((a, b) => a - b);
+        precosOrdenados.forEach(preco => {
+            const tabela = document.createElement('div');
+            tabela.className = 'tabela-preco';
+            tabela.innerHTML = `<div class="tabela-header">Cotas de R$ ${preco}</div>`;
+            grupos[preco].forEach(rifa => {
+                const vendidos = Object.keys(rifa.vendas || {}).length;
+                let statusLabel = "ABERTO";
+                let statusClass = "status-ativo";
+
+                if (rifa.vencedor && (Date.now() - rifa.timestampVitoria) > 30000) {
+                    statusLabel = "FINALIZADO";
+                    statusClass = "status-fim";
+                } else if (rifa.vencedor) {
+                    statusLabel = "SORTEANDO...";
+                    statusClass = "status-aguardando";
+                } else if (vendidos >= rifa.qtd) {
+                    statusLabel = "AGUARDANDO SORTEIO";
+                    statusClass = "status-aguardando";
+                }
+
+                const item = document.createElement('div');
+                item.className = 'rifa-item';
+                item.innerHTML = `
+                    <div class="rifa-info">
+                        <h3>${rifa.nome}</h3>
+                        <span>${vendidos}/${rifa.qtd} VENDIDOS</span>
+                    </div>
+                    <div class="badge-status ${statusClass}">${statusLabel}</div>
+                `;
+                item.onclick = () => abrirRifa(rifa.id);
+                tabela.appendChild(item);
+            });
+            container.appendChild(tabela);
+        });
+    }
+
+    function renderParcerias() {
+        const container = document.getElementById('listaParcerias');
+        container.innerHTML = '';
+        const keys = Object.keys(parcerias);
+        
+        if(keys.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#555; font-size:0.8rem;">Nenhuma parceria cadastrada.</p>';
+            return;
+        }
+
+        keys.forEach(id => {
+            const div = document.createElement('div');
+            div.className = 'parceria-item';
+            div.innerHTML = `
+                <span class="parceria-nome">⭐ ${parcerias[id]}</span>
+                ${modoAdmin ? `<button class="btn-del-parceria" data-id="${id}">EXCLUIR</button>` : ''}
+            `;
+            container.appendChild(div);
+        });
+
+        // Adicionar eventos de exclusão para admin
+        document.querySelectorAll('.btn-del-parceria').forEach(btn => {
+            btn.onclick = (e) => {
+                const id = e.target.getAttribute('data-id');
+                if(confirm("Remover esta parceria?")) {
+                    remove(ref(db, `parcerias/${id}`));
+                }
+            };
+        });
+    }
+
+    // Ações de Admin para Parceria
+    document.getElementById('btnAddParceria').onclick = () => {
+        const nome = document.getElementById('inputParceria').value;
+        if(!nome) return;
+        push(ref(db, 'parcerias'), nome).then(() => {
+            document.getElementById('inputParceria').value = '';
+        });
+    };
+
+    function abrirRifa(id) {
+        rifaAtualId = id;
+        const rifa = rifas[id];
+        if(!rifa) return;
+        
+        const vendidos = Object.keys(rifa.vendas || {}).length;
+        const totalCotas = rifa.qtd;
+        const tempoAcabou = rifa.timestampVitoria && (Date.now() - rifa.timestampVitoria) > 30000;
+
+        document.getElementById('telaLista').style.display = 'none';
+        document.getElementById('telaRifa').style.display = 'block';
+
+        const painelCron = document.getElementById('cronometroPainel');
+        if (rifa.vencedor && !tempoAcabou) {
+            iniciarContagemRegressiva(rifa.timestampVitoria);
+        } else {
+            painelCron.innerHTML = '';
+            clearInterval(intervalCronometro);
+        }
+
+        const msgBox = document.getElementById('statusMensagem');
+        let htmlGanhador = '';
+
+        if (rifa.vencedor) {
+            if (tempoAcabou || modoAdmin) {
+                msgBox.innerHTML = "🏆 SORTEIO FINALIZADO!";
+                msgBox.style.color = "var(--success)";
+                htmlGanhador = `<div style="background:var(--success); color:#000; padding:12px; border-radius:10px; margin-bottom:15px; font-weight:900; text-align:center; border: 2px solid #fff;">🏆 GANHADOR: ${rifa.vencedor.nome} (Nº ${rifa.vencedor.num})</div>`;
+            } else {
+                msgBox.innerHTML = "🔥 SORTEIO EM ANDAMENTO... AGUARDE!";
+                msgBox.style.color = "var(--accent)";
+                htmlGanhador = `<div style="background:#222; color:var(--accent); padding:12px; border-radius:10px; margin-bottom:15px; font-weight:900; text-align:center; border: 2px dashed var(--accent);">🔍 SORTEANDO GANHADOR... ???</div>`;
+            }
+        } else if (vendidos >= totalCotas) {
+            msgBox.innerHTML = "🔒 VENDAS ENCERRADAS. AGUARDE O SORTEIO!";
+            msgBox.style.color = "var(--warning)";
+        } else {
+            msgBox.innerHTML = "📢 ATENÇÃO: Sorteio realizado após 100% das vendas.";
+            msgBox.style.color = "var(--primary)";
+        }
+
+        document.getElementById('detalheRifa').innerHTML = `
+            <h2 style="text-transform:uppercase; margin-bottom: 5px;">${rifa.nome}</h2>
+            <p style="color:var(--primary); font-weight:bold; font-size:1.2rem; margin-bottom: 15px;">R$ ${parseFloat(rifa.preco).toFixed(2)}</p>
+            ${htmlGanhador}
+        `;
+        
+        document.getElementById('painelAdminInterno').style.display = modoAdmin ? 'block' : 'none';
+        const perc = Math.floor((vendidos / totalCotas) * 100);
+        document.getElementById('barraProgresso').style.width = perc + "%";
+        document.getElementById('progressoTexto').innerText = perc + "% VENDIDO";
+        renderGrid();
+    }
+
+    function iniciarContagemRegressiva(timestamp) {
+        const painelCron = document.getElementById('cronometroPainel');
+        clearInterval(intervalCronometro);
+
+        function atualizar() {
+            const agora = Date.now();
+            const decorrido = Math.floor((agora - timestamp) / 1000);
+            const restante = 30 - decorrido;
+
+            if (restante <= 0) {
+                clearInterval(intervalCronometro);
+                abrirRifa(rifaAtualId); 
+            } else {
+                painelCron.innerHTML = `
+                    <div class="cronometro-box">
+                        <div class="cronometro-label">O VENCEDOR SERÁ REVELADO EM:</div>
+                        <div class="cronometro-tempo">${restante.toString().padStart(2, '0')}s</div>
+                    </div>`;
+            }
+        }
+        
+        atualizar();
+        intervalCronometro = setInterval(atualizar, 1000);
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('gridNumeros');
+        grid.innerHTML = '';
+        const rifa = rifas[rifaAtualId];
+        const vendas = rifa.vendas || {};
+        const todasVendidas = Object.keys(vendas).length >= rifa.qtd;
+
+        for (let i = 1; i <= rifa.qtd; i++) {
+            let numStr = i.toString().padStart(2, '0');
+            let div = document.createElement('div');
+            div.className = 'numero';
+            
+            if (vendas[numStr]) {
+                div.classList.add('pago');
+                div.innerHTML = `<span>${numStr}</span><span class="nome-comprador">${vendas[numStr]}</span>`;
+            } else {
+                div.innerText = numStr;
+                if (selecionados.includes(numStr)) div.classList.add('selecionado');
+            }
+
+            div.onclick = () => {
+                if (todasVendidas && !modoAdmin) return;
+                if (vendas[numStr] && !modoAdmin) return;
+                
+                if (selecionados.includes(numStr)) {
+                    selecionados = selecionados.filter(n => n !== numStr);
+                } else {
+                    selecionados.push(numStr);
+                }
+                renderGrid();
+                if(!modoAdmin) atualizarCheckout();
+            };
+            grid.appendChild(div);
+        }
+    }
+
+    function atualizarCheckout() {
+        const check = document.getElementById('checkout');
+        if(selecionados.length > 0) {
+            check.style.display = 'block';
+            document.getElementById('infoQtd').innerText = selecionados.length + " COTAS";
+            document.getElementById('infoTotal').innerText = "R$ " + (selecionados.length * rifas[rifaAtualId].preco).toFixed(2);
+        } else { check.style.display = 'none'; }
+    }
+
+    document.getElementById('btnAdmin').onclick = () => {
+        if(modoAdmin) {
+            modoAdmin = false;
+            document.getElementById('btnAdmin').innerText="ADMIN";
+            document.getElementById('painelCriarBtn').style.display = 'none';
+            document.getElementById('painelAdminParceria').style.display = 'none';
+        } else {
+            if(prompt("SENHA:") === senhaCorreta) {
+                modoAdmin = true;
+                document.getElementById('btnAdmin').innerText="SAIR";
+                document.getElementById('painelCriarBtn').style.display = 'block';
+                document.getElementById('painelAdminParceria').style.display = 'block';
+            }
+        }
+        renderLista();
+        renderParcerias();
+    };
+
+    document.getElementById('btnIrCriar').onclick = () => {
+        document.getElementById('telaLista').style.display='none';
+        document.getElementById('telaCriar').style.display='block';
+    };
+
+    document.getElementById('btnSalvarRifa').onclick = () => {
+        const nome = document.getElementById('novoNome').value;
+        const preco = document.getElementById('novoPreco').value;
+        const qtd = document.getElementById('novaQtd').value;
+        if(!nome || !preco || !qtd) return alert("Preencha tudo!");
+        push(ref(db, 'rifas'), { 
+            nome, 
+            preco: parseFloat(preco), 
+            qtd: parseInt(qtd), 
+            vendas: {}, 
+            vencedor: null,
+            timestampVitoria: null 
+        }).then(() => {
+            document.getElementById('novoNome').value = '';
+            renderLista();
+        });
+    };
+
+    document.getElementById('btnConfirmarPagamento').onclick = () => {
+        if (selecionados.length === 0) return alert("Selecione os números!");
+        let nome = prompt(`Nome do Cliente:`);
+        if (!nome) return;
+        const updates = {};
+        selecionados.forEach(num => { updates[`/rifas/${rifaAtualId}/vendas/${num}`] = nome; });
+        update(ref(db), updates).then(() => { selecionados = []; renderGrid(); });
+    };
+
+    document.getElementById('btnSorteioManual').onclick = () => {
+        let numInput = prompt("Digite o Número Ganhador:");
+        if (!numInput) return;
+        let num = numInput.padStart(2, '0');
+        const rifa = rifas[rifaAtualId];
+        const nomeGanhador = rifa.vendas ? rifa.vendas[num] : null;
+
+        if (!nomeGanhador) {
+            alert("Número inválido ou não vendido!");
+            return;
+        }
+
+        if(confirm(`Número ${num}: ${nomeGanhador}. Confirmar e iniciar suspense de 30s?`)) {
+            update(ref(db, `rifas/${rifaAtualId}`), { 
+                vencedor: { num, nome: nomeGanhador },
+                timestampVitoria: Date.now()
+            });
+        }
+    };
+
+    document.getElementById('btnDeletarRifa').onclick = () => {
+        if(confirm("Excluir para sempre?")) {
+            remove(ref(db, `rifas/${rifaAtualId}`)).then(() => { rifaAtualId = null; renderLista(); });
+        }
+    };
+
+    document.getElementById('btnVoltar').onclick = () => { 
+        rifaAtualId = null; 
+        selecionados = []; 
+        clearInterval(intervalCronometro);
+        renderLista(); 
+    };
+    
+    document.getElementById('btnCancelarCriar').onclick = () => renderLista();
+
+    document.getElementById('btnFinalizarPedido').onclick = () => {
+        const r = rifas[rifaAtualId];
+        const msg = encodeURIComponent(`*RESERVA RIFA 083*\n\n*PRÊMIO:* ${r.nome}\n*COTAS:* ${selecionados.join(', ')}\n*TOTAL:* R$ ${(selecionados.length * r.preco).toFixed(2)}`);
+        window.open(`https://wa.me/${whatsappDono}?text=${msg}`);
+    };
+</script>
+</body>
+</html>
